@@ -331,7 +331,8 @@ utility on the element (`rounded-full`) still wins.
 Class-based: `@custom-variant dark (&:where(.dark, .dark *))`. The class is set
 on `<html>` **before first paint** by an inlined bootstrap (`THEME_BOOTSTRAP`
 in `src/lib/theme.ts`), so there is no flash and no hydration mismatch. The
-default follows the OS; the toggle makes it an explicit choice.
+default is **light for everyone, whatever the OS**: dark is only ever the
+reader's explicit choice (the toggle), and it is remembered.
 
 ### 7.1 The six principles (from the `.dark` block)
 
