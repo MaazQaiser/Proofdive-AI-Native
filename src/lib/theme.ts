@@ -1,5 +1,10 @@
-/** An explicit user choice, or `system` when they have not made one. */
-export type ThemePreference = "light" | "dark" | "system";
+/**
+ * The reader's theme. Light is everyone's default, whatever the OS says: dark
+ * is only ever an explicit choice (the toggle), and once made it is
+ * remembered. Kashif's call (2026-12-02): the product, sign-in and sign-up
+ * included, always opens light.
+ */
+export type ThemePreference = "light" | "dark";
 
 /** What is actually painted right now. */
 export type ResolvedTheme = "light" | "dark";
@@ -25,37 +30,25 @@ export function applyTheme(resolved: ResolvedTheme) {
   root.dataset.theme = resolved;
 }
 
-function systemTheme(): ResolvedTheme {
-  return typeof window !== "undefined" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-export function resolveTheme(pref: ThemePreference): ResolvedTheme {
-  return pref === "system" ? systemTheme() : pref;
-}
-
 function readPreference(): ThemePreference {
   try {
-    const raw = localStorage.getItem(THEME_STORAGE_KEY);
-    return raw === "light" || raw === "dark" ? raw : "system";
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
 /* ------------------------------------------------------------------------
    A tiny external store rather than provider state.
 
-   Theme lives outside React (localStorage, an OS media query, and possibly
-   another tab), so `useSyncExternalStore` is the honest way to read it: no
+   Theme lives outside React (localStorage, possibly written by another
+   tab), so `useSyncExternalStore` is the honest way to read it: no
    read-then-setState effect, and no hydration mismatch, because React
    renders the server snapshot first and swaps to the client's on commit.
    ------------------------------------------------------------------------ */
 
 const SERVER_SNAPSHOT: ThemeSnapshot = {
-  preference: "system",
+  preference: "light",
   resolved: "light",
 };
 
@@ -66,7 +59,8 @@ const listeners = new Set<() => void>();
 
 function computeSnapshot(): ThemeSnapshot {
   const preference = readPreference();
-  return { preference, resolved: resolveTheme(preference) };
+  // With no OS fallback, what is painted is exactly what was chosen.
+  return { preference, resolved: preference };
 }
 
 function refresh() {
@@ -94,22 +88,15 @@ export function getServerThemeSnapshot(): ThemeSnapshot {
 export function subscribeTheme(onChange: () => void) {
   listeners.add(onChange);
   if (listeners.size === 1) {
-    // While the preference is `system` the OS decides; once it is explicit,
-    // `resolveTheme` ignores the media query, so this can stay subscribed.
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onMedia = () => {
-      refresh();
-      applyTheme(getThemeSnapshot().resolved);
-    };
+    // A choice made in another tab applies here too. The OS is not
+    // listened to: it never decides the theme.
     const onStorage = (e: StorageEvent) => {
       if (e.key !== THEME_STORAGE_KEY) return;
       refresh();
       applyTheme(getThemeSnapshot().resolved);
     };
-    mq.addEventListener("change", onMedia);
     window.addEventListener("storage", onStorage);
     teardown = () => {
-      mq.removeEventListener("change", onMedia);
       window.removeEventListener("storage", onStorage);
     };
   }
@@ -132,8 +119,7 @@ function prefersReducedMotion() {
 
 export function setThemePreference(next: ThemePreference) {
   try {
-    if (next === "system") localStorage.removeItem(THEME_STORAGE_KEY);
-    else localStorage.setItem(THEME_STORAGE_KEY, next);
+    localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {
     /* private mode — the choice just will not persist */
   }
@@ -142,8 +128,8 @@ export function setThemePreference(next: ThemePreference) {
   const resolved = getThemeSnapshot().resolved;
   const root = document.documentElement;
 
-  // Nothing visible changes (e.g. `system` resolved to what is already
-  // painted) — just keep the attributes honest, no animation to run.
+  // Nothing visible changes (the choice is what is already painted) — just
+  // keep the attributes honest, no animation to run.
   if (root.classList.contains("dark") === (resolved === "dark")) {
     applyTheme(resolved);
     return;
@@ -204,4 +190,4 @@ export function setThemePreference(next: ThemePreference) {
  * graph. Mirrors `applyTheme` + `readPreference` above — a second, drifting
  * implementation here is exactly how themes end up flashing.
  */
-export const THEME_BOOTSTRAP = `(function(){try{var k="${THEME_STORAGE_KEY}",v=localStorage.getItem(k),m=window.matchMedia("(prefers-color-scheme: dark)").matches,d=v==="dark"||(v!=="light"&&m),r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=d?"dark":"light";}catch(e){}})();`;
+export const THEME_BOOTSTRAP = `(function(){try{var d=localStorage.getItem("${THEME_STORAGE_KEY}")==="dark",r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=d?"dark":"light";}catch(e){}})();`;

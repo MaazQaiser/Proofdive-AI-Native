@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { PRIVACY_URL, TERMS_URL } from "./src/lib/legalLinks";
+
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
@@ -14,6 +16,15 @@ const nextConfig: NextConfig = {
     return [
       { source: "/design-md", destination: "/design-md.html" },
       { source: "/design.md", destination: "/design-md.html" },
+    ];
+  },
+  // The legal pages are the marketing site's (see src/lib/legalLinks.ts);
+  // the app's own addresses for them forward there. Temporary (307), so the
+  // app can host them itself one day without browsers having cached this.
+  async redirects() {
+    return [
+      { source: "/terms", destination: TERMS_URL, permanent: false },
+      { source: "/privacy", destination: PRIVACY_URL, permanent: false },
     ];
   },
 };

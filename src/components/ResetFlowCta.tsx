@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { StorageKeys } from "@/lib/proofdiveStorageKeys";
 import { readJson, removeKey } from "@/lib/storage";
 
+const SHOW_TESTING_SHORTCUTS = false;
+
 const linkClassName =
   "text-overline text-text-secondary underline decoration-current/30 underline-offset-4 transition hover:text-foreground";
 
@@ -63,6 +65,9 @@ export function ResetFlowCta() {
     }
     router.push("/partner/accept-invite");
   }
+
+  // Hidden for now at Kashif's request (2026-12-02); flip to bring it back.
+  if (!SHOW_TESTING_SHORTCUTS) return null;
 
   return (
     <div className="glass-pane fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-full px-4 py-1.5 print:hidden">

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
@@ -11,13 +10,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { ORG_ADMIN_DEMO_ORG } from "@/lib/orgAdminDemo";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
 import { StorageKeys } from "@/lib/proofdiveStorageKeys";
 import { readJson, writeJson } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const EMPTY_PASSWORD_ERROR = "Please enter a password.";
 const MISMATCH_ERROR = "Passwords do not match.";
-const CONSENT_ERROR = "Please accept Terms & Conditions and Privacy Policy.";
+const CONSENT_ERROR = "Please accept the Terms of Service and Privacy Policy.";
 
 const fieldClassName =
   "h-11 rounded-md border-border bg-card px-3 text-body-sm placeholder:text-placeholder md:text-body-sm";
@@ -140,23 +140,25 @@ export default function OrgAdminAcceptInvitePage() {
               />
               <span>
                 I agree to the{" "}
-                <Link
-                  href="/terms"
+                <a
+                  href={TERMS_URL}
                   target="_blank"
+                  rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   className="app-link font-medium"
                 >
-                  terms and conditions
-                </Link>{" "}
+                  Terms of Service<span className="sr-only"> (opens in a new tab)</span>
+                </a>{" "}
                 and{" "}
-                <Link
-                  href="/privacy"
+                <a
+                  href={PRIVACY_URL}
                   target="_blank"
+                  rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
                   className="app-link font-medium"
                 >
-                  privacy policy
-                </Link>
+                  Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+                </a>
                 .
               </span>
             </label>

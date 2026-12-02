@@ -20,6 +20,7 @@ import {
   writeAuthIdentity,
   type AuthIdentity,
 } from "@/lib/authIdentity";
+import { PRIVACY_URL, TERMS_URL } from "@/lib/legalLinks";
 import { writeJson } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
@@ -140,23 +141,19 @@ export default function SignupPage() {
         </form>
 
         <div className="flex flex-col gap-4">
-          <p className="text-center text-caption text-muted-foreground">
-            By signing up you agree to the{" "}
-            <Link
-              href="/terms"
-              target="_blank"
-              className="app-link font-medium"
-            >
-              terms
-            </Link>{" "}
+          <p className="text-center text-caption text-muted-foreground [text-wrap:balance]">
+            {/* The published documents, in a new tab so the form keeps
+                what has been typed (src/lib/legalLinks.ts). "Terms", not
+                "Terms of Service": the long form wraps this line in the
+                420px column and makes sign-up scroll on a laptop. */}
+            By signing up you agree to our{" "}
+            <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="app-link font-medium">
+              Terms<span className="sr-only"> of Service (opens in a new tab)</span>
+            </a>{" "}
             and{" "}
-            <Link
-              href="/privacy"
-              target="_blank"
-              className="app-link font-medium"
-            >
-              privacy policy
-            </Link>
+            <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="app-link font-medium">
+              Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
+            </a>
             .
           </p>
 
