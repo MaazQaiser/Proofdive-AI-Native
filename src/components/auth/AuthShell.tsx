@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { GlassPane } from "@/components/shared/GlassPane";
 import { SeaSurface } from "@/components/shared/SeaSurface";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/ui/logo";
 
 /**
@@ -36,6 +37,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(75%_60%_at_50%_0%,var(--brand-1000),transparent_75%)]"
       />
       <SeaSurface className="absolute inset-x-0 bottom-0 -z-10 h-[clamp(56px,11vh,110px)] w-full" />
+
+      {/* The app's theme switch, where the app header keeps it (top right),
+          so a reader can choose light before signing in. Off the centre line,
+          so the logo and the pane stay the page's one axis. */}
+      <ThemeToggle className="absolute right-4 top-2.5 z-20 sm:right-6" />
 
       {/* One axis: the logo, then the pane, vertically centred in the room
           above the sea. The pane's widths keep the form in a 420px column at
