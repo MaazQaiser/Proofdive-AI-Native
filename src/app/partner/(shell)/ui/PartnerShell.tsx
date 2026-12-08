@@ -39,6 +39,7 @@ export function PartnerShell({ children }: Props) {
         <PartnerTopNav />
         <div className="ml-auto flex h-full shrink-0 items-center gap-4 border-l border-border pl-6">
           <RoleShellUtilityActions
+            themeToggle
             settingsHref="/partner/profile"
             notificationsPanel={<PartnerNotificationsPanel />}
           />
