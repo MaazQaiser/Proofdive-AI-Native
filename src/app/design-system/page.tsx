@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, ChevronRight, D
 import Link from "next/link";
 import { useState } from "react";
 
+import { useTheme } from "@/components/ThemeProvider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -420,7 +421,10 @@ function InfoTooltipIconDemo() {
 }
 
 export default function DesignSystemPage() {
-  const [dark, setDark] = useState(false);
+  // The app's own theme, not a local copy: the page opens in whatever the
+  // app opens in (dark by default) and the button is the app's toggle.
+  const { resolved, toggle } = useTheme();
+  const dark = resolved === "dark";
   const [selectedChip, setSelectedChip] = useState(CHIP_OPTIONS[0]);
   const [chatValue, setChatValue] = useState("");
   const [chatCompactValue, setChatCompactValue] = useState("");
@@ -432,7 +436,7 @@ export default function DesignSystemPage() {
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
-    <div className={cn(dark && "dark")}>
+    <div>
       <div className="min-h-screen bg-background text-foreground transition-colors">
         <div className="mx-auto max-w-6xl space-y-16 px-6 py-12">
           <header className="flex flex-wrap items-center justify-between gap-4">
@@ -445,7 +449,7 @@ export default function DesignSystemPage() {
                 nav. Bookmark <code className="text-body-sm">/design-system</code>.
               </p>
             </div>
-            <Button variant="outline" onClick={() => setDark((v) => !v)}>
+            <Button variant="outline" onClick={toggle}>
               {dark ? "Switch to light" : "Switch to dark"}
             </Button>
           </header>

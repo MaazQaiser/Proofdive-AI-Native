@@ -4,6 +4,7 @@ import { Bell, Settings } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,10 @@ function HeaderIconTooltip({
 type RoleShellUtilityActionsProps = {
   settingsHref: string;
   notificationsPanel: ReactNode;
+  /** The app's light/dark switch. Only for shells that follow the theme
+   *  (org admin, partner): dark is the default there too, and this is the
+   *  user's way to light. Super admin keeps its fixed light canvas. */
+  themeToggle?: boolean;
   className?: string;
 };
 
@@ -39,10 +44,12 @@ type RoleShellUtilityActionsProps = {
 export function RoleShellUtilityActions({
   settingsHref,
   notificationsPanel,
+  themeToggle = false,
   className,
 }: RoleShellUtilityActionsProps) {
   return (
     <div className={cn("flex items-center gap-3 text-muted-foreground", className)}>
+      {themeToggle ? <ThemeToggle className="size-8 text-muted-foreground" /> : null}
       <HeaderIconTooltip label="Settings">
         <Link href={settingsHref} aria-label="Settings" className="hover:text-foreground">
           <Settings className="h-4 w-4" />

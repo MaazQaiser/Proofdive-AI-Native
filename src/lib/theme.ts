@@ -1,8 +1,8 @@
 /**
- * The reader's theme. Light is everyone's default, whatever the OS says: dark
+ * The reader's theme. Dark is everyone's default, whatever the OS says: light
  * is only ever an explicit choice (the toggle), and once made it is
- * remembered. Kashif's call (2026-12-02): the product, sign-in and sign-up
- * included, always opens light.
+ * remembered. The client's call (2026-12-08, reversing the light default of
+ * 2026-12-02): the product, sign-in and sign-up included, always opens dark.
  */
 export type ThemePreference = "light" | "dark";
 
@@ -32,9 +32,9 @@ export function applyTheme(resolved: ResolvedTheme) {
 
 function readPreference(): ThemePreference {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
@@ -48,8 +48,8 @@ function readPreference(): ThemePreference {
    ------------------------------------------------------------------------ */
 
 const SERVER_SNAPSHOT: ThemeSnapshot = {
-  preference: "light",
-  resolved: "light",
+  preference: "dark",
+  resolved: "dark",
 };
 
 /** Cached so `getSnapshot` is referentially stable between changes — React
@@ -190,4 +190,4 @@ export function setThemePreference(next: ThemePreference) {
  * graph. Mirrors `applyTheme` + `readPreference` above — a second, drifting
  * implementation here is exactly how themes end up flashing.
  */
-export const THEME_BOOTSTRAP = `(function(){try{var d=localStorage.getItem("${THEME_STORAGE_KEY}")==="dark",r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=d?"dark":"light";}catch(e){}})();`;
+export const THEME_BOOTSTRAP = `(function(){var d=true;try{d=localStorage.getItem("${THEME_STORAGE_KEY}")!=="light";}catch(e){}var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=d?"dark":"light";})();`;

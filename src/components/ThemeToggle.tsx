@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
  *
  * Deliberately not a three-way light/dark/system control: onboarding is a
  * focused, low-chrome moment and a segmented switcher would read as a
- * setting to configure rather than a comfort control. Light is the default
- * for everyone, whatever the OS; pressing this is the only way to dark, and
+ * setting to configure rather than a comfort control. Dark is the default
+ * for everyone, whatever the OS; pressing this is the only way to light, and
  * the choice is remembered.
  *
  * It shows the mode it will switch TO, so the icon is a promise about the
